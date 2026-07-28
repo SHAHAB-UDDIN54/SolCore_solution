@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car Price Prediction System</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 650px;
+      padding: 32px;
+      border-radius: var(--radius);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 580px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    input, select {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-submit {
+      margin-top: 24px;
+      padding: 12px 20px;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .result-card {
+      margin-top: 28px;
+      padding: 20px;
+      border-radius: 10px;
+      background-color: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      text-align: center;
+      display: none;
+    }
+
+    .result-card h3 {
+      font-size: 0.9rem;
+      color: #15803d;
+      text-transform: uppercase;
+    }
+
+    .result-price {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--success);
+      margin-top: 4px;
+    }
+
+    .error-card {
+      margin-top: 20px;
+      padding: 12px;
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>Car Price Predictor</h1>
+      <p>Enter vehicle details to estimate market value</p>
+    </div>
+
+    <form id="predictionForm">
+      <div class="form-grid">
+        
+        <div class="form-group">
+          <label for="brand">Brand</label>
+          <select id="brand" name="brand" required>
+            <option value="">Select Brand</option>
+            <option value="Toyota">Toyota</option>
+            <option value="Honda">Honda</option>
+            <option value="Suzuki">Suzuki</option>
+            <option value="Hyundai">Hyundai</option>
+            <option value="KIA">KIA</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="model">Model</label>
+          <input type="text" id="model" name="model" placeholder="e.g. Corolla" required>
+        </div>
+
+        <div class="form-group">
+          <label for="engine_cc">Engine Capacity (CC)</label>
+          <input type="number" id="engine_cc" name="engine_cc" min="500" max="8000" placeholder="e.g. 1800" required>
+        </div>
+
+        <div class="form-group">
+          <label for="fuel_type">Fuel Type</label>
+          <select id="fuel_type" name="fuel_type" required>
+            <option value="">Select Fuel</option>
+            <option value="Petrol">Petrol</option>
+            <option value="Diesel">Diesel</option>
+            <option value="Hybrid">Hybrid</option>
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="color">Color</label>
+          <input type="text" id="color" name="color" placeholder="e.g. Black" required>
+        </div>
+
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">Predict Price</button>
+    </form>
+
+    <div class="error-card" id="errorMessage"></div>
+
+    <div class="result-card" id="resultCard">
+      <h3>Estimated Market Price</h3>
+      <div class="result-price" id="predictedPrice">PKR 0</div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('predictionForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const resultCard = document.getElementById('resultCard');
+    const predictedPrice = document.getElementById('predictedPrice');
+    const errorMessage = document.getElementById('errorMessage');
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      resultCard.style.display = 'none';
+      errorMessage.style.display = 'none';
+
+      const formData = {
+        brand: document.getElementById('brand').value,
+        model: document.getElementById('model').value,
+        engine_cc: parseInt(document.getElementById('engine_cc').value),
+        fuel_type: document.getElementById('fuel_type').value,
+        color: document.getElementById('color').value
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Calculating Prediction...';
+
+      try {
+        const response = await fetch('http://127.0.0.1:5000/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+
+        if (!response.ok) {
+          throw new Error('Prediction failed.');
+        }
+
+        const data = await response.json();
+
+        predictedPrice.innerText = `PKR ${Number(data.predicted_price).toLocaleString()}`;
+        resultCard.style.display = 'block';
+
+      } catch (err) {
+        errorMessage.innerText = 'Error connecting to service. Make sure app.py is running.';
+        errorMessage.style.display = 'block';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Predict Price';
+      }
+    });
+  </script>
+</body>
+</html>
